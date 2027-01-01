@@ -485,11 +485,15 @@ def generate_script(episode, previous, following):
 def _generate_new_episode(number, episodes):
     """Called only if the JSON runs out (after the coronation): continue with the next chronological event."""
     context = "\n".join(f"Episode {e['episode']}: {e['title']} - {e['story']}" for e in episodes[-5:])
+    titles = "; ".join(e["title"] for e in episodes)
     prompt = f"""You are an expert on the Valmiki Ramayana. We are making a chronological daily series.
-Previous episodes:
+All titles already covered (never repeat any of these events):
+{titles}
+
+Latest episodes:
 {context}
 
-Give Episode {number}: the NEXT event in the Ramayana (continue into the Uttara Kanda if the main story has ended). It must be a real event from the epic, not an invented one.
+Give Episode {number}: the NEXT event in the Ramayana. If the main story has ended, tell a story from the Valmiki Ramayana that is not in the titles above (for example a backstory from the Uttara Kanda about Ravana or Hanuman), and say in the summary that it happened earlier. It must be a real story from the epic, not an invented one.
 Return ONLY JSON: {{"title": "English title", "story": "English summary, 2-3 sentences"}}"""
     data = _ask_json(prompt, 0.4)
     ep = {"episode": number, "title": str(data["title"]).strip(), "story": str(data["story"]).strip()}
